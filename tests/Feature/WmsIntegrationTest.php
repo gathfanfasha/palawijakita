@@ -30,7 +30,7 @@ class WmsIntegrationTest extends TestCase
         $this->hutangService = app(HutangService::class);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function test_fefo_extraction()
     {
         // 1. Setup Barang
@@ -85,7 +85,7 @@ class WmsIntegrationTest extends TestCase
         $this->assertEquals(50, StokMasuk::find($stokA->id)->bobot_tersisa);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function test_label_recycling()
     {
         $barang = Barang::create(['nama_barang' => 'Jagung', 'masa_simpan_hari' => 30]);
@@ -130,7 +130,7 @@ class WmsIntegrationTest extends TestCase
         $this->assertEquals("1", $stok3->no_label);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function test_debt_workflow()
     {
         $barang = Barang::create(['nama_barang' => 'Jagung', 'masa_simpan_hari' => 30]);
@@ -195,11 +195,11 @@ class WmsIntegrationTest extends TestCase
         $this->assertEquals('disputed', $hutang2->status);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function test_alarm_logic()
     {
         $this->mock(WaNotificationService::class, function ($mock) {
-            $mock->shouldReceive('sendStockAlarms')->once();
+            $mock->shouldReceive('sendSummaryAlertToAdmin')->once()->andReturn(true);
         });
 
         $barang = Barang::create([
@@ -231,12 +231,13 @@ class WmsIntegrationTest extends TestCase
         ]);
         Carbon::setTestNow(); // Reset time
 
-        $this->artisan('stok:alarm')
-            ->expectsOutput('Stock alarms sent successfully.')
+        $this->artisan('sys:alarm')
+            ->expectsOutput('Checking system status and generating alerts...')
+            ->expectsOutput('System alarms sent successfully.')
             ->assertExitCode(0);
     }
 
-    /** @test */
+    #[\PHPUnit\Framework\Attributes\Test]
     public function test_photo_storage()
     {
         Storage::fake('public');

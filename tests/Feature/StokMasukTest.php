@@ -35,20 +35,26 @@ class StokMasukTest extends TestCase
             'qty_awal' => 10,
             'bobot_awal' => 100.00,
             'status_bayar' => 'lunas',
+            'total_bayar' => 1000000,
+            'nota_bayar' => UploadedFile::fake()->image('nota.jpg'),
             'foto_bukti' => UploadedFile::fake()->image('bukti.jpg'),
         ];
 
         $response = $this->post(route('stok-masuk.store'), $payload);
 
-        $response->assertRedirect(route('dashboard'));
+        $stokMasuk = StokMasuk::latest()->first();
+        $response->assertRedirect(route('stok-masuk.success', $stokMasuk));
+        
         $this->assertDatabaseHas('stok_masuks', [
+            'id' => $stokMasuk->id,
             'barang_id' => $barang->id,
             'petani_id' => $petani->id,
             'qty_awal' => 10,
             'bobot_tersisa' => 100.00,
             'status_bayar' => 'lunas',
-            'tanggal_kadaluarsa' => now()->addDays(30)->format('Y-m-d'),
         ]);
+
+        $this->assertEquals(now()->addDays(30)->toDateString(), $stokMasuk->tanggal_kadaluarsa->toDateString());
 
         $this->assertDatabaseCount('hutangs', 0);
     }
@@ -65,14 +71,15 @@ class StokMasukTest extends TestCase
             'bobot_awal' => 200.00,
             'status_bayar' => 'hutang',
             'total_tagihan' => 5000000,
+            'jatuh_tempo' => now()->addDays(30)->format('Y-m-d'),
             'foto_bukti' => UploadedFile::fake()->image('bukti.jpg'),
         ];
 
         $response = $this->post(route('stok-masuk.store'), $payload);
 
-        $response->assertRedirect(route('dashboard'));
+        $stokMasuk = StokMasuk::latest()->first();
+        $response->assertRedirect(route('stok-masuk.success', $stokMasuk));
         
-        $stokMasuk = StokMasuk::first();
         $this->assertEquals(20, $stokMasuk->qty_awal);
         $this->assertEquals(200.00, $stokMasuk->bobot_tersisa);
         $this->assertEquals('hutang', $stokMasuk->status_bayar);

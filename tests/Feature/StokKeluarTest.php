@@ -38,12 +38,14 @@ class StokKeluarTest extends TestCase
             'barang_id' => $barang->id,
             'bobot_keluar' => 40,
             'catatan' => 'Test keluar 40',
+            'total_harga' => 400000,
+            'nota_penerimaan' => UploadedFile::fake()->image('nota.jpg'),
             'foto_bukti' => UploadedFile::fake()->image('bukti.jpg'),
         ];
 
         $response = $this->post(route('stok-keluar.store'), $payload);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('stok-keluar.success'));
         
         $stokMasuk->refresh();
         $this->assertEquals(60.00, $stokMasuk->bobot_tersisa);
@@ -82,12 +84,14 @@ class StokKeluarTest extends TestCase
         $payload = [
             'barang_id' => $barang->id,
             'bobot_keluar' => 80,
+            'total_harga' => 800000,
+            'nota_penerimaan' => UploadedFile::fake()->image('nota.jpg'),
             'foto_bukti' => UploadedFile::fake()->image('bukti.jpg'),
         ];
 
         $response = $this->post(route('stok-keluar.store'), $payload);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('stok-keluar.success'));
 
         $batch1->refresh();
         $batch2->refresh();
@@ -113,6 +117,8 @@ class StokKeluarTest extends TestCase
         $payload = [
             'barang_id' => $barang->id,
             'bobot_keluar' => 60,
+            'total_harga' => 600000,
+            'nota_penerimaan' => UploadedFile::fake()->image('nota.jpg'),
             'foto_bukti' => UploadedFile::fake()->image('bukti.jpg'),
         ];
 
